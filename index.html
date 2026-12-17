@@ -22,15 +22,17 @@
   .sub { font-size:12px; color:#cbd5e1; margin-top:2px; }
   button.refresh { background:#374151; color:#fff; border:1px solid #4b5563; border-radius:8px; padding:8px 12px; font-size:14px; }
   button.refresh:active { background:#4b5563; }
-  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:10px 10px 4px; }
+  .cards { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; padding:10px 10px 4px; }
+  @media (min-width: 700px) { .cards { grid-template-columns:repeat(4,1fr); } }
   .card { background:var(--card); border-radius:12px; padding:10px 8px; box-shadow:0 1px 2px rgba(0,0,0,.08); text-align:center; border-top:4px solid #9ca3af; cursor:pointer; }
-  .card.l12 { border-top-color:#2563eb; } .card.l9 { border-top-color:#7c3aed; } .card.cnt { border-top-color:#059669; }
+  .card.l12 { border-top-color:#2563eb; } .card.l9 { border-top-color:#7c3aed; } .card.cnt { border-top-color:#059669; } .card.cust { border-top-color:#0891b2; }
   .card .lbl { font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.3px; }
   .card .num { font-size:28px; font-weight:800; line-height:1.15; }
   .badge-old { display:inline-block; font-size:11px; font-weight:700; background:#fee2e2; color:#b91c1c; border-radius:999px; padding:2px 7px; margin-top:2px; }
   .badge-ok { display:inline-block; font-size:11px; font-weight:700; background:#dcfce7; color:#15803d; border-radius:999px; padding:2px 7px; margin-top:2px; }
-  .tabs { display:flex; gap:6px; padding:8px 10px 4px; }
-  .tab { flex:1; border:1px solid var(--line); background:#fff; border-radius:10px; padding:9px 4px; font-size:13px; font-weight:600; color:#374151; }
+  .tabs { display:flex; gap:6px; padding:8px 10px 4px; overflow-x:auto; }
+  @media (max-width: 420px) { .tabs { display:grid; grid-template-columns:1fr 1fr; } }
+  .tab { flex:1; border:1px solid var(--line); background:#fff; border-radius:10px; padding:9px 3px; font-size:12.5px; white-space:nowrap; font-weight:600; color:#374151; }
   .tab.active { background:var(--accent); color:#fff; border-color:var(--accent); }
   .controls { padding:6px 10px; display:flex; flex-direction:column; gap:6px; }
   .searchrow { display:flex; gap:6px; }
@@ -86,6 +88,17 @@
   .tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px; margin-left:4px; }
   .tag.orange { background:#ffedd5; color:#c2410c; border:1px solid #fdba74; }
   .tag.green { background:#dcfce7; color:#15803d; border:1px solid #86efac; }
+  .sp { display:inline-block; font-size:12px; font-weight:700; border-radius:999px; padding:3px 9px; white-space:nowrap; border:1px solid transparent; }
+  .sp-amber { background:#fef3c7; color:#92400e; border-color:#fcd34d; }
+  .sp-blue { background:#dbeafe; color:#1e40af; border-color:#93c5fd; }
+  .sp-purple { background:#ede9fe; color:#5b21b6; border-color:#c4b5fd; }
+  .sp-green { background:#dcfce7; color:#166534; border-color:#86efac; }
+  .sp-red { background:#fee2e2; color:#991b1b; border-color:#fca5a5; }
+  .sp-gray { background:#f3f4f6; color:#374151; border-color:#d1d5db; }
+  tr.cust td { background:#fff; }
+  tr.cust:nth-child(even) td { background:#f8fafc; }
+  .badge-info { display:inline-block; font-size:11px; font-weight:700; background:#cffafe; color:#0e7490; border-radius:999px; padding:2px 7px; margin-top:2px; }
+  .empty.cust-empty { padding:36px 20px; font-size:15px; color:#374151; }
   .err { background:#fef2f2; color:#991b1b; margin:8px 10px; padding:10px; border-radius:8px; font-size:13px; display:none; }
   @media (min-width: 700px) { .modal { border-radius:16px; margin-bottom:40px; } .overlay { align-items:center; } }
 </style>
@@ -105,12 +118,14 @@
 <div class="cards">
   <div class="card l12" data-tab="lot12"><div class="lbl">Lot 12 Shop/Lot</div><div class="num" id="c12">–</div><div id="c12b"></div></div>
   <div class="card l9" data-tab="lot9"><div class="lbl">Lot 9 Auction</div><div class="num" id="c9">–</div><div id="c9b"></div></div>
+  <div class="card cust" data-tab="customer"><div class="lbl">Customer</div><div class="num" id="cCust">–</div><div id="cCustb"></div></div>
   <div class="card cnt" data-tab="counted"><div class="lbl" id="cMonthLbl">Counted</div><div class="num" id="cCnt">–</div><div id="cCntb"></div></div>
 </div>
 
 <div class="tabs">
   <button class="tab active" data-tab="lot12">Lot 12 (Shop/Lot)</button>
   <button class="tab" data-tab="lot9">Lot 9 (Auction)</button>
+  <button class="tab" data-tab="customer">Customer</button>
   <button class="tab" data-tab="counted">Monthly Counted</button>
 </div>
 
@@ -139,7 +154,7 @@
 <script>
 (function () {
   var state = { data: null, tab: 'lot12', filter: 'all', q: '', month: null,
-                sort: { lot12: { key: 'days', dir: -1 }, lot9: { key: 'days', dir: -1 }, counted: { key: 'n', dir: 1 } } };
+                sort: { lot12: { key: 'days', dir: -1 }, lot9: { key: 'days', dir: -1 }, counted: { key: 'n', dir: 1 }, customer: { key: 'date', dir: -1 } } };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -194,7 +209,11 @@
     $('cMonthLbl').textContent = (d.monthlyCounted[cm] && d.monthlyCounted[cm].label ? d.monthlyCounted[cm].label.replace(/ \d{4}$/, '') : 'Month') + ' Counted';
     $('cCnt').textContent = ce.length;
     $('cCntb').innerHTML = '<span class="badge-ok">this month</span>';
-    var up = 'Last updated: ' + fmtUpdated(d.updatedAt);
+    var cu = d.customer || [];
+    $('cCust').textContent = cu.length;
+    var open = cu.filter(function (c) { return !/^(done|ready|picked up|complete)/i.test(String(c.status || '').trim()); }).length;
+    $('cCustb').innerHTML = '<span class="badge-info">' + (cu.length ? open + ' open' : 'customer work') + '</span>';
+    var up = 'Last updated: ' + fmtUpdated(d.lastUpdated || d.updatedAt);
     if (d.reportRunDate) up += ' · Report ' + d.reportRunDate;
     $('updated').textContent = up;
   }
@@ -218,6 +237,28 @@
     { key: 'model', label: 'Model' }
   ];
 
+  var custCols = [
+    { key: 'date', label: 'Date' },
+    { key: 'customer', label: 'Customer' },
+    { key: 'stock', label: 'Stock #' },
+    { key: 'vin6', label: 'VIN' },
+    { key: 'ymm', label: 'Vehicle' },
+    { key: 'status', label: 'Status' },
+    { key: 'comments', label: 'Comments' }
+  ];
+
+  function statusClass(s) {
+    s = String(s || '').toLowerCase();
+    if (!s) return 'sp-gray';
+    if (/urgent|issue|problem|asap|rush/.test(s)) return 'sp-red';
+    if (/waiting|parts|order/.test(s)) return 'sp-amber';
+    if (/schedul|appoint|drop/.test(s)) return 'sp-purple';
+    if (/ready|done|complete|picked|finished/.test(s)) return 'sp-green';
+    if (/shop|progress|working/.test(s)) return 'sp-blue';
+    return 'sp-gray';
+  }
+  function statusPill(s) { return s ? '<span class="sp ' + statusClass(s) + '">' + esc(s) + '</span>' : '<span style="color:#cbd5e1">—</span>'; }
+
   function val(r, key) {
     if (key === 'ymm') return (r.year || '') + ' ' + (r.make || '') + ' ' + (r.model || '');
     if (key === 'purDate' || key === 'date') { var p = String(r[key] || '').split(/[-\/]/); if (p.length === 3) { var y = p[2].length === 2 ? '20' + p[2] : p[2]; return y + ('0' + p[0]).slice(-2) + ('0' + p[1]).slice(-2); } return ''; }
@@ -238,7 +279,7 @@
 
   function matches(r, q) {
     if (!q) return true;
-    var hay = [r.stock, r.vin6, r.year, r.make, r.model, r.color, r.comments, r.date, (r.year || '') + ' ' + (r.make || '') + ' ' + (r.model || '')].join(' ').toLowerCase();
+    var hay = [r.stock, r.vin6, r.year, r.make, r.model, r.color, r.comments, r.date, r.customer, r.status, (r.year || '') + ' ' + (r.make || '') + ' ' + (r.model || '')].join(' ').toLowerCase();
     return q.toLowerCase().split(/\s+/).every(function (t) { return hay.indexOf(t) >= 0; });
   }
 
@@ -248,19 +289,22 @@
     var tab = state.tab;
     document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); });
     $('monthSel').style.display = tab === 'counted' ? '' : 'none';
-    $('pills').style.display = tab === 'counted' ? 'none' : 'flex';
-    $('legend').style.display = tab === 'counted' ? 'none' : 'flex';
+    $('pills').style.display = (tab === 'counted' || tab === 'customer') ? 'none' : 'flex';
+    $('legend').style.display = (tab === 'counted' || tab === 'customer') ? 'none' : 'flex';
     document.querySelectorAll('.pill').forEach(function (b) { b.classList.toggle('active', b.dataset.f === state.filter); });
 
+    $('search').placeholder = tab === 'customer' ? 'Search customer, stock #, VIN, vehicle, status…' : 'Search stock #, VIN, year, make, model…';
     var rows, cols, total;
-    if (tab === 'counted') {
+    if (tab === 'customer') {
+      rows = state.data.customer || []; cols = custCols;
+    } else if (tab === 'counted') {
       rows = countedEntries(state.month); cols = cntCols;
     } else {
       rows = (tab === 'lot12' ? state.data.lot12 : state.data.lot9) || []; cols = lotCols;
     }
     total = rows.length;
     rows = rows.filter(function (r) { return matches(r, state.q); });
-    if (tab !== 'counted') {
+    if (tab !== 'counted' && tab !== 'customer') {
       if (state.filter === 'over30') rows = rows.filter(function (r) { return r.days > 30; });
       if (state.filter === 'comments') rows = rows.filter(function (r) { return (r.comments || '').trim() !== ''; });
       if (state.filter === 'highlighted') rows = rows.filter(function (r) { return !!r.highlight; });
@@ -276,7 +320,16 @@
     });
     h += '</tr></thead><tbody>';
     rows.forEach(function (r, idx) {
-      if (tab === 'counted') {
+      if (tab === 'customer') {
+        h += '<tr class="cust" data-i="' + idx + '">';
+        h += '<td class="stick1">' + esc(r.date || '') + '</td>';
+        h += '<td class="stick2"><b>' + esc(r.customer || '') + '</b></td>';
+        h += '<td class="stock">' + esc(r.stock || '') + '</td>';
+        h += '<td class="mono">' + esc(r.vin6 || '') + '</td>';
+        h += '<td>' + esc([r.year, r.make, r.model].filter(Boolean).join(' ')) + '</td>';
+        h += '<td>' + statusPill(r.status) + '</td>';
+        h += '<td class="comments' + ((r.comments || '') ? '' : ' cmt-empty') + '">' + esc(r.comments || '—') + '</td>';
+      } else if (tab === 'counted') {
         h += '<tr class="counted" data-i="' + idx + '">';
         h += '<td class="stick1">' + esc(r.n) + '</td>';
         h += '<td class="stick2">' + esc(r.date) + '</td>';
@@ -296,7 +349,10 @@
       h += '</tr>';
     });
     h += '</tbody></table>';
-    if (!rows.length) h += '<div class="empty">No cars match.</div>';
+    if (!rows.length) {
+      if (tab === 'customer' && !(state.data.customer || []).length) h = '<div class="empty cust-empty">No customer stuff logged yet — drop details in chat to add one.</div>';
+      else h += '<div class="empty">' + (tab === 'customer' ? 'No customer entries match.' : 'No cars match.') + '</div>';
+    }
     $('tablewrap').innerHTML = h;
     $('tablewrap')._rows = rows;
     $('tablewrap')._tab = tab;
@@ -305,8 +361,8 @@
     var first = document.querySelector('th.stick1');
     if (first) document.documentElement.style.setProperty('--c1w', first.offsetWidth + 'px');
 
-    var label = tab === 'lot12' ? 'Lot 12' : tab === 'lot9' ? 'Lot 9' : ((state.data.monthlyCounted[state.month] || {}).label || 'Counted');
-    $('countLine').textContent = 'Showing ' + rows.length + ' of ' + total + ' · ' + label + (tab !== 'counted' ? ' · tap a row for details' : '');
+    var label = tab === 'lot12' ? 'Lot 12' : tab === 'lot9' ? 'Lot 9' : tab === 'customer' ? 'Customer' : ((state.data.monthlyCounted[state.month] || {}).label || 'Counted');
+    $('countLine').textContent = 'Showing ' + rows.length + ' of ' + total + ' · ' + label + ((tab !== 'counted' && rows.length) ? ' · tap a row for details' : '');
 
     var rn = $('removedNote');
     if (tab === 'lot12' && (state.data.lot12RemovedByShopLog || []).length) {
@@ -318,7 +374,18 @@
   function openDetail(r, tab) {
     var m = $('modal');
     var h = '';
-    if (tab === 'counted') {
+    if (tab === 'customer') {
+      var veh = [r.year, r.make, r.model].filter(Boolean).join(' ');
+      h += '<h2>' + esc(veh || r.customer || 'Customer vehicle') + '</h2><div class="mt">' + (r.customer ? 'Customer: ' + esc(r.customer) : 'Customer') + (r.date ? ' · ' + esc(r.date) : '') + '</div><div class="grid">';
+      h += '<div class="k">Status</div><div>' + statusPill(r.status) + '</div>';
+      h += '<div class="k">Customer</div><div>' + esc(r.customer || '—') + '</div>';
+      h += '<div class="k">Date</div><div>' + esc(r.date || '—') + '</div>';
+      h += '<div class="k">Stock #</div><div>' + esc(r.stock || '—') + '</div>';
+      h += '<div class="k">VIN (Last 6)</div><div class="mono">' + esc(r.vin6 || '—') + '</div>';
+      h += '<div class="k">Vehicle</div><div>' + esc(veh || '—') + '</div>';
+      h += '</div>';
+      h += '<div class="cbox"><b>Comments:</b> ' + esc(r.comments || 'None') + '</div>';
+    } else if (tab === 'counted') {
       h += '<h2>#' + esc(r.n) + ' · Stock ' + esc(r.stock) + '</h2><div class="mt">Counted ' + esc(r.date) + '</div><div class="grid">';
       h += '<div class="k">Vehicle</div><div>' + esc(r.year) + ' ' + esc(r.make) + ' ' + esc(r.model) + '</div>';
       h += '<div class="k">Stock #</div><div>' + esc(r.stock) + '</div>';
@@ -380,8 +447,8 @@
   window.addEventListener('pageshow', function (e) { if (e.persisted) load(); });
 
   var hsh = (location.hash || '').replace('#', '');
-  if (['lot12', 'lot9', 'counted'].indexOf(hsh) >= 0) state.tab = hsh;
-  window.addEventListener('hashchange', function () { var t = (location.hash || '').replace('#', ''); if (['lot12', 'lot9', 'counted'].indexOf(t) >= 0) { state.tab = t; render(); } });
+  if (['lot12', 'lot9', 'customer', 'counted'].indexOf(hsh) >= 0) state.tab = hsh;
+  window.addEventListener('hashchange', function () { var t = (location.hash || '').replace('#', ''); if (['lot12', 'lot9', 'customer', 'counted'].indexOf(t) >= 0) { state.tab = t; render(); } });
 
   load();
 })();
