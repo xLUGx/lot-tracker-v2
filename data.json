@@ -1,7 +1,7 @@
 {
   "title": "Lot Tracker",
   "dealer": "David's Auto Sales, Inc.",
-  "updatedAt": "2026-12-17T11:12:03-05:00",
+  "updatedAt": "2026-12-17T14:28:11-05:00",
   "reportRunDate": "12/15/2026",
   "currentMonth": "2026-12",
   "lot12": [
@@ -1681,5 +1681,7 @@
       "Shop log row 34 (Ford Explorer) reads 50392.",
       "Shop log row 40 lists 54320 as 2019; Lot 12 report lists it as 2017."
     ]
-  }
+  },
+  "customer": [],
+  "lastUpdated": "2026-12-17T14:28:11-05:00"
 }
